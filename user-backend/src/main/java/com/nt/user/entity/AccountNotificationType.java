@@ -1,0 +1,11 @@
+package com.nt.user.entity;
+
+public enum AccountNotificationType {
+	EMAIL_VERIFIED,
+	PROFILE_UPDATED,
+	PASSWORD_CHANGED,
+	PASSWORD_RESET,
+	ACCOUNT_ACTIVATED,
+	ADMIN_ROLE_ASSIGNED,
+	SUPPORT_REQUEST_UPDATED
+}

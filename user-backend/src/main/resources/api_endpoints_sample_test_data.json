@@ -1,0 +1,193 @@
+{
+  "info": {
+    "name": "User Registration API - Full Test Suite",
+    "description": "End-to-end test scenarios covering lookups, CRUD, Jakarta Bean Validation, token-based email activation, and error handling.",
+    "schema": "https://getpostman.com"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "userId",
+      "value": "1"
+    },
+    {
+      "key": "activationToken",
+      "value": "PASTE_TOKEN_FROM_MAILPIT_OR_H2"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Get All Countries (200 SUCCESS)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/countries"
+      }
+    },
+    {
+      "name": "02. Get All States (200 SUCCESS)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/states"
+      }
+    },
+    {
+      "name": "03. Get All Languages (200 SUCCESS)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/languages"
+      }
+    },
+    {
+      "name": "04. Create User - Valid (201 CREATED)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json && json.data && json.data.userid) {",
+              "    pm.collectionVariables.set('userId', json.data.userid);",
+              "}"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Nagaraju\",\n  \"lastName\": \"Gamidi\",\n  \"dob\": \"1995-05-15\",\n  \"email\": \"nagaraju.gamidi@example.com\",\n  \"phone\": \"+60 1234567890\",\n  \"address\": \"Bukit Bintang, Kuala Lumpur\",\n  \"countryCode\": \"MY\",\n  \"stateCode\": \"KL\",\n  \"gender\": \"M\",\n  \"langId\": [\"11\", \"12\"],\n  \"password\": \"Password123\"\n}"
+        },
+        "url": "{{baseUrl}}/users"
+      }
+    },
+    {
+      "name": "05. Create User - Field Validation Failure (400 FAILURE)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"\",\n  \"dob\": \"2030-01-01\",\n  \"email\": \"invalid-email\",\n  \"countryCode\": \"\",\n  \"stateCode\": \"\",\n  \"gender\": \"\",\n  \"langId\": [],\n  \"password\": \"12\"\n}"
+        },
+        "url": "{{baseUrl}}/users"
+      }
+    },
+    {
+      "name": "06. Create User - Missing Password Failure (400 FAILURE)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"User\",\n  \"dob\": \"1998-08-20\",\n  \"email\": \"test.user@example.com\",\n  \"phone\": \"+60 1122334455\",\n  \"address\": \"Kuala Lumpur\",\n  \"countryCode\": \"MY\",\n  \"stateCode\": \"KL\",\n  \"gender\": \"F\",\n  \"langId\": [\"12\"]\n}"
+        },
+        "url": "{{baseUrl}}/users"
+      }
+    },
+    {
+      "name": "07. Get All Users (200 SUCCESS)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users"
+      }
+    },
+    {
+      "name": "08. Get User By ID (200 SUCCESS)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/{{userId}}"
+      }
+    },
+    {
+      "name": "09. Get Non-Existent User (404 FAILURE)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/9999"
+      }
+    },
+    {
+      "name": "10. Activate Account - Invalid Token Failure (400 FAILURE)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/activate?id={{userId}}&token=invalid-token-123",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "activate"],
+          "query": [
+            { "key": "id", "value": "{{userId}}" },
+            { "key": "token", "value": "invalid-token-123" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "11. Activate Account - Valid Email Link Click (200 SUCCESS)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/activate?id={{userId}}&token={{activationToken}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["users", "activate"],
+          "query": [
+            { "key": "id", "value": "{{userId}}" },
+            { "key": "token", "value": "{{activationToken}}" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "12. Update User By ID (200 SUCCESS)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Nagaraju\",\n  \"lastName\": \"Gamidi\",\n  \"dob\": \"1995-05-15\",\n  \"email\": \"nagaraju.gamidi@example.com\",\n  \"phone\": \"+60 1987654321\",\n  \"address\": \"KLCC, Kuala Lumpur\",\n  \"countryCode\": \"MY\",\n  \"stateCode\": \"KL\",\n  \"gender\": \"M\",\n  \"langId\": [\"11\", \"12\", \"13\"],\n  \"password\": \"NewPassword123\"\n}"
+        },
+        "url": "{{baseUrl}}/users/{{userId}}"
+      }
+    },
+    {
+      "name": "13. Delete User By ID (200 SUCCESS)",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/users/{{userId}}"
+      }
+    }
+  ]
+}
